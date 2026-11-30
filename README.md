@@ -945,6 +945,6 @@ examples/       示範用的突變清單（APP 的 Aβ 編號、SERPINA1 的對�
 data/cache/     示範蛋白質的 AFDB 與 UniProt 資料
 benchmark/      用真實 UniProt 突變做的準確度驗證（程式、抽樣資料、結果）
 scripts/        第一天的可行性檢查、執行範例筆記本與 PyMOL 腳本的檢查程式
-docs/           每日開發報告（記錄當天狀態，以本 README 為準）、示範指令稿、截圖、個案研究（case_studies/）
+docs/           每日開發報告（記錄當天狀態，以本 README 為準）、示範指令稿、截圖
 .github/        自動測試設定（Linux、macOS、Windows，以及每週的線上 API 檢查）
 ```

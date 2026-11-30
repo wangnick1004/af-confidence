@@ -1,4 +1,0 @@
-protein	accession	input	status	entry_id	model_residue	plddt	suggestion_kind	strength	suggested_position	suggestion_entry	suggestion_plddt	note
-ALDH2	P05091	E487K	mismatch	AF-P05091-F1	M	n/a	annotated_offset	strong	504	AF-P05091-F1	98.81	+17: E504K matches; UniProt: transit peptide 1-17; mature chain 'Aldehyde dehydrogenase, mitochondrial' starts at 18 (explains 2/2 mismatched inputs)
-ALDH2	P05091	E479K	mismatch	AF-P05091-F1	Q	n/a	annotated_offset	strong	496	AF-P05091-F1	98.81	+17: E496K matches; UniProt: transit peptide 1-17; mature chain 'Aldehyde dehydrogenase, mitochondrial' starts at 18 (explains 2/2 mismatched inputs)
-ALDH2	P05091	R84G	ambiguous_match	AF-P05091-F1	R	98.88	ambiguous_match	medium	101	AF-P05091-F1	98.88	+17: if the source uses the same numbering as the other inputs, the variant is R101G (UniProt: transit peptide 1-17; mature chain 'Aldehyde dehydrogenase, mitochondrial' starts at 18)

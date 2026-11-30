@@ -1,6 +1,6 @@
 # 粒線體乙醛去氫酶（ALDH2，UniProt P05091）的變異，依傳統文獻常見的成熟蛋白質編號書寫：
 # 不算前 17 個胺基酸的粒線體導引序列，所以要加 17 才是模型上的位置。
-# 個案研究：docs/case_studies/aldh2_adh1b_flush/
+# 個案研究（獨立 repo）：https://github.com/wangnick1004/aldh2-adh1b
 #
 # 突變    名稱與出處                                          標準（HGVS）編號
 E487K     # ALDH2*2（喝酒臉紅）；rs671；UniProt 位置 504         p.Glu504Lys
