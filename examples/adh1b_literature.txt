@@ -1,0 +1,7 @@
+# 醇去氫酶 1B（ADH1B，UniProt P00325）的 ADH1B*2 變異，依傳統文獻寫法（不算起始甲硫胺酸）。
+# 注意：UniProt 標準序列第 48 位本來就是 His（ADH1B*2），UniProt 把 Arg 列為變異（H48R，ADH1B*1）。
+# 這一筆同時有「編號差 1」和「參考與變異寫反」兩個問題，目前工具不會給出建議（已知限制）。
+# 個案研究：docs/case_studies/aldh2_adh1b_flush/
+#
+# 突變    名稱與出處                               標準（HGVS）編號
+R47H      # ADH1B*2（Arg47His）；rs1229984           p.His48Arg（相對 UniProt 參考序列）

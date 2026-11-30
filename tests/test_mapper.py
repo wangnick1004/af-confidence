@@ -212,3 +212,24 @@ def test_consistent_offset_rejected_when_plausible_by_chance():
     m = Model("AF-T-F1", "T", 6, "ACDEFGHIKLMNPQRSTVWY", 1, "")
     variants = [parse_variant("A2V"), parse_variant("C3V")]
     assert consistent_offset(m, variants) is None
+
+
+def test_aldh2_mature_numbering_batch(client):
+    # ALDH2*2 is E487K in mature numbering (17-residue mitochondrial transit peptide); see
+    # docs/case_studies/aldh2_adh1b_flush/. R84G coincidentally matches as written.
+    e487k, e479k, r84g = map_variants("P05091", ["E487K", "E479K", "R84G"], client)
+    assert e487k.status == "mismatch" and e487k.model_residue == "M"
+    assert (e487k.suggestions[0].kind, e487k.suggestions[0].position) == ("annotated_offset", 504)
+    assert e487k.suggestions[0].strength == "strong"
+    assert e487k.suggestions[0].plddt == pytest.approx(98.81)
+    assert (e479k.suggestions[0].position, e479k.suggestions[0].strength) == (496, "strong")
+    assert "ambiguous_match" in kinds(r84g)
+
+
+def test_adh1b_reference_is_his48(client):
+    # UniProt P00325 carries His48 (ADH1B*2); legacy Arg47His is both off by one and swapped,
+    # which the tool does not combine yet (known limitation).
+    (h48r,) = map_variants("P00325", ["H48R"], client)
+    assert h48r.status == "match"
+    (r47h,) = map_variants("P00325", ["R47H"], client)
+    assert r47h.status == "mismatch" and r47h.suggestions == []
