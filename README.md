@@ -960,7 +960,7 @@ AI 回答的內容取決於模型，這裡不列出；以下是伺服器**實際
 ```
 af_confidence/  工具本體（突變解析、資料來源、比對邏輯、命令列介面）
 tests/          自動化測試，離線使用 data/cache 的資料
-examples/       示範用的突變清單（APP 的 Aβ 編號、SERPINA1 的對偶基因、BTD 的 UniProt 變異、多蛋白質清單）與 Colab 範例筆記本
+examples/       示範用的突變清單（APP 的 Aβ 編號、SERPINA1 的對偶基因、BTD 的 UniProt 變異、ALDH2／ADH1B 喝酒臉紅、多蛋白質清單）與 Colab 範例筆記本
 data/cache/     示範蛋白質的 AFDB 與 UniProt 資料
 benchmark/      用真實 UniProt 突變做的準確度驗證（程式、抽樣資料、結果）
 scripts/        第一天的可行性檢查、執行範例筆記本與 PyMOL 腳本的檢查程式

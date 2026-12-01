@@ -214,6 +214,18 @@ def test_consistent_offset_rejected_when_plausible_by_chance():
     assert consistent_offset(m, variants) is None
 
 
+def test_aldh2_mature_numbering_batch(client):
+    # ALDH2*2 is E487K in mature numbering (17-residue mitochondrial transit peptide); see
+    # https://github.com/wangnick1004/aldh2-adh1b. R84G coincidentally matches as written.
+    e487k, e479k, r84g = map_variants("P05091", ["E487K", "E479K", "R84G"], client)
+    assert e487k.status == "mismatch" and e487k.model_residue == "M"
+    assert (e487k.suggestions[0].kind, e487k.suggestions[0].position) == ("annotated_offset", 504)
+    assert e487k.suggestions[0].strength == "strong"
+    assert e487k.suggestions[0].plddt == pytest.approx(98.81)
+    assert (e479k.suggestions[0].position, e479k.suggestions[0].strength) == (496, "strong")
+    assert "ambiguous_match" in kinds(r84g)
+
+
 # ---- annotated offset + swapped ref/alt (offset_swapped) ----
 
 def test_adh1b_r47h_offset_and_swap_single_is_weak(client):

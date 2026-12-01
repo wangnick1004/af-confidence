@@ -11,6 +11,9 @@
   一律為 weak（單看一個突變無法與巧合區分）；同一份清單中其他突變已把同一位移確認為 strong 時才為
   medium；從不為 strong。驗證結果（`benchmark/results.md`）所有類別與加入前完全相同。
   測試資料加入 P00325（ADH1B）的離線快取。
+- 範例清單 `examples/aldh2_literature.txt`（ALDH2 成熟蛋白編號，+17 粒線體導引序列）與 `examples/adh1b_literature.txt`
+  （ADH1B 編號差 1 且參考與變異寫反，工具以 `offset_swapped` 建議 H48R），加入 P05091、P00325 的離線快取與對應測試。
+  完整的研究實作與影片腳本在獨立 repo：https://github.com/wangnick1004/aldh2-adh1b
 - README 新增「研究情境：把工具放進日常工作」：五個研究者實際會遇到的情境（讀論文查突變、整理文獻清單、
   結構作圖、對照資料庫突變、請 AI 助理整理文獻），各自說明工具接在工作流程的哪一步、怎麼用、接下來做什麼，
   附上工具的實際輸出與 PyMOL 實際渲染圖；`tests/test_scenarios.py` 會執行這些指令，確認文件中的輸出與工具一致。
