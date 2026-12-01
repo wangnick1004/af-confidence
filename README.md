@@ -323,6 +323,7 @@ python3 -m af_confidence APP -f examples/app_abeta_numbering.txt
 | `consistent_offset` | 沒有標註可以解釋，但同一個位移讓整份清單都對上 | 整份清單都少算了 5 格 |
 | `isoform` | 在另一個異構體的模型上對得上 | 文獻用的是不同的異構體 |
 | `swapped` | 模型在該位置已經是「變異後」的胺基酸，可能把前後寫反了 | TP53 的 R72P，其實應該是 P72R |
+| `offset_swapped` | 同時有兩個錯：依 UniProt 標註位移後，模型在新位置是「變異後」的胺基酸，也就是編號差了一格**而且**前後寫反了。只有一個突變時一律是 weak；同一份清單中其他突變已經用同一個位移得到 strong 時才是 medium，不會是 strong | ADH1B 的 R47H → H48R（見下方說明） |
 | `nearby` | 前後 3 格內有這個胺基酸 | 可能打錯字，但也很可能只是巧合 |
 | `ambiguous_match` | 照原本寫法對得上，但也符合整份清單的共同位移 | 見下方說明 |
 
@@ -335,6 +336,23 @@ python3 -m af_confidence APP -f examples/app_abeta_numbering.txt
 | **strong** | 好幾個突變都指向同一個解釋，光靠巧合幾乎不可能 | 2,401 筆測試中只有 2 筆指錯，**幾乎可以直接相信** |
 | **medium** | 只有一個突變符合，或符合一個具體的情況（例如寫反） | 大約 **10 次中對 9 次**；剩下的是單看一個突變分辨不出來的巧合，例如「打錯一格」和「不算第一個胺基酸」看起來一模一樣 |
 | **weak** | 很可能只是巧合 | 只當作參考，要自己回去查原始文獻 |
+
+#### 編號差一格又寫反：ADH1B 的 R47H
+
+ADH1B*2（rs1229984）在較早的文獻中寫成 Arg47His：不算第一個甲硫胺酸，而且以 Arg 為「正常」。
+但 UniProt P00325 的標準序列帶的是 *2 對偶基因的 His48，UniProt 把這個變異寫成 H48R。
+所以正確的讀法是「+1（起始甲硫胺酸被移除，UniProt 有標註）**而且**前後對調」→ H48R：
+
+```text
+XX R47H: model has C at 47, not R
+     -> [weak] offset_swapped: +1 and ref/alt swapped: model has H at 48; did the source mean H48R? UniProt: initiator Met removed; mature chain 'Alcohol dehydrogenase 1B' starts at 2 (this shift alone explains 0/1 mismatched input) [pLDDT 96.06]
+```
+
+只輸入一個突變時，這個建議只會是 **weak**：任一胺基酸剛好出現在某個位置的機率約 1/20，
+「位移後剛好是變異胺基酸」和打錯字的巧合一樣常見（驗證資料中，把它當 medium 會讓打錯字的
+負對照多出約 5% 的錯誤建議）。如果同一份清單裡的其他突變已經用同一個位移得到 strong
+（例如再加上同樣用舊編號的 R369C，也就是 ADH1B*3），編號已經被獨立確認，只剩「寫反」需要推測，
+這時才升為 **medium**。不論哪一種，都要回原始文獻確認對偶基因的寫法。
 
 #### 為什麼要整份清單一起檢查
 
@@ -864,12 +882,13 @@ AI 回答的內容取決於模型，這裡不列出；以下是伺服器**實際
    - `consistent_offset`：沒有標註依據，但同一個位移讓整批對不上的突變全部對上
    - `isoform`：在某個異構體模型的同一位置對得上
    - `swapped`：模型在該位置已是變異胺基酸，可能寫反
+   - `offset_swapped`：依 UniProt 標註位移後，模型在新位置是變異胺基酸（位移加上寫反）
    - `nearby`：前後 3 個位置內有該胺基酸
    - `ambiguous_match`：照原寫法對得上，但也符合整批突變的共同位移，可能是巧合
 6. **證據分級**：任一胺基酸在隨機位置出現的機率約 1/20，所以分級依「巧合的機率」而定。設 *pᵢ* 為胺基酸 *rᵢ* 在模型序列中的頻率：
    - 標註位移 *k* 說明了 *n* 個對不上的突變中的 *s* 個：巧合機率為二項分布尾端 P(X ≥ *s*)，X ~ Bin(*n*, *p̄*)。*s* ≥ 2 且機率 < 0.05 / *m*（*m* 為嘗試的標註位移數，Bonferroni 校正）時為 **strong**；只說明一個突變、而且是主要加工標註時為 **medium**；其他為 **weak**。
    - 無標註的共同位移：搜尋所有可能位移，只在恰好一個位移成立、且期望巧合次數 2L·∏*pᵢ* < 0.05 時回報（L 為序列長度），為 **strong**。
-   - 異構體：同一個異構體說明了整批（≥ 2 個）對不上的突變時為 **strong**，否則為 **weak**；寫反（`swapped`）為 **medium**；前後 3 格內（`nearby`）為 **weak**，只在沒有更強的解釋時顯示。
+   - 異構體：同一個異構體說明了整批（≥ 2 個）對不上的突變時為 **strong**，否則為 **weak**；寫反（`swapped`）為 **medium**；標註位移加上寫反（`offset_swapped`）只有在同一個位移已由其他突變確認為 strong、且這個突變沒有其他解釋時為 **medium**，否則為 **weak**，從不為 strong；前後 3 格內（`nearby`）為 **weak**，只在沒有更強的解釋時顯示。
    - 有 strong 或 medium 的解釋時，隱藏 weak 的雜訊。
 7. **輸出**：文字、TSV（可用 Excel 開啟）、JSON、AFDB 自訂標註（可直接貼進 AFDB 模型頁），或 ChimeraX／PyMOL 腳本（開啟正確模型並標出位置）；每個建議附上對應的 AFDB 模型與該位置的 pLDDT（照 AFDB 原值）。
 

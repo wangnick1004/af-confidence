@@ -226,10 +226,44 @@ def test_aldh2_mature_numbering_batch(client):
     assert "ambiguous_match" in kinds(r84g)
 
 
-def test_adh1b_reference_is_his48(client):
-    # UniProt P00325 carries His48 (ADH1B*2); legacy Arg47His is both off by one and swapped,
-    # which the tool does not combine yet (known limitation).
-    (h48r,) = map_variants("P00325", ["H48R"], client)
-    assert h48r.status == "match"
-    (r47h,) = map_variants("P00325", ["R47H"], client)
-    assert r47h.status == "mismatch" and r47h.suggestions == []
+# ---- annotated offset + swapped ref/alt (offset_swapped) ----
+
+def test_adh1b_r47h_offset_and_swap_single_is_weak(client):
+    # ADH1B*2 (rs1229984) is "Arg47His" in older literature (initiator Met not counted), but
+    # the canonical UniProt P00325 sequence carries His48 (the *2 allele): the variant is H48R.
+    # Model: C at 47, H at 48; UniProt annotates the initiator Met (+1).
+    (r,) = map_variants("P00325", ["R47H"], client)
+    assert r.status == "mismatch" and r.model_residue == "C"
+    assert strengths(r) == [("offset_swapped", "weak")]   # one input alone: could be chance
+    (s,) = r.suggestions
+    assert s.position == 48 and "H48R" in s.note and "initiator Met" in s.note
+    assert s.plddt == pytest.approx(96.06)
+    (ok,) = map_variants("ADH1B", ["H48R"], client)
+    assert ok.status == "match"
+
+
+def test_offset_swapped_is_medium_when_batch_confirms_the_shift(client):
+    # R369C (ADH1B*3, legacy numbering) and C46S fit +1 as written: the shift is strong,
+    # so only the swap of R47H is inferred -> medium, never strong
+    r47h, r369c, c46s = map_variants("P00325", ["R47H", "R369C", "C46S"], client)
+    assert strengths(r369c) == strengths(c46s) == [("annotated_offset", "strong")]
+    assert strengths(r47h) == [("offset_swapped", "medium")]
+    assert r47h.suggestions[0].position == 48
+
+
+def test_offset_swapped_needs_an_annotated_offset(client):
+    # TP53 has no processing annotation: no offset_swapped even if some shift would fit
+    for v in ["R72P", "R175H", "F20L"]:
+        (r,) = map_variants("P04637", [v], client)
+        assert "offset_swapped" not in kinds(r)
+
+
+def test_offset_swapped_ignores_stop(client):
+    (r,) = map_variants("P00325", ["R47*"], client)
+    assert "offset_swapped" not in kinds(r)
+
+
+def test_offset_swapped_hidden_when_stronger_explanation_exists(client):
+    # HbS E6V: +1 annotated_offset (medium) explains it; any weak offset_swapped is dropped
+    (r,) = map_variants("P68871", ["E6V"], client)
+    assert strengths(r) == [("annotated_offset", "medium")]
