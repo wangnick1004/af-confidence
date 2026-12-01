@@ -23,6 +23,11 @@ so an explanation is only called *strong* when it is unlikely to be a coincidenc
                        strong when one isoform explains every mismatched variant (>= 2);
                        weak otherwise.
 ``swapped``            the model already has the alternate residue. medium.
+``offset_swapped``     an annotated shift AND ref/alt swapped: the model has the alternate
+                       residue at the shifted position (ADH1B R47H -> H48R). Never strong.
+                       medium: other inputs establish the same shift (strong) and nothing
+                               else explains this input.
+                       weak:   otherwise (a single input fits by chance ~1 time in 20).
 ``nearby``             the residue is within +/-3 positions. weak; only shown when nothing
                        stronger explains the mismatch.
 
@@ -290,7 +295,25 @@ def _map(protein: ProteinData, variant_texts: list[str], client: Client) -> list
                 f"model already has {v.alt} at {v.position}: did the source mean "
                 f"{v.alt}{v.position}{v.ref}? (ref/alt may be swapped)",
                 plddt_at(canon, v.position)))
-        if not any(s.strength in ("strong", "medium") for s in sugg):
+        # Both errors at once: an annotated numbering shift AND ref/alt written the wrong way
+        # round (e.g. ADH1B R47H -> H48R). Alone this fits by chance about as often as a typo
+        # does, so it is weak; medium only when other inputs already establish the shift
+        # (strong) and nothing else explains this input. Never strong.
+        swaps: list[Suggestion] = []
+        if v.alt != "*":
+            explained = any(s.strength in ("strong", "medium") for s in sugg)
+            for k, off in sorted(offsets.items()):
+                p = v.position + k
+                if _residue(canon, p) != v.alt:
+                    continue
+                medium = k in supported and not explained
+                swaps.append(Suggestion(
+                    "offset_swapped", "medium" if medium else "weak", p, canon.entry_id,
+                    f"{k:+d} and ref/alt swapped: model has {v.alt} at {p}; did the source mean "
+                    f"{v.alt}{p}{v.ref}? {off.reason} (this shift alone explains "
+                    f"{off_support[k]}/{n_prob} mismatched input{'s' if n_prob > 1 else ''})",
+                    plddt_at(canon, p)))
+        if not any(s.strength in ("strong", "medium") for s in sugg + swaps):
             for d in range(1, NEARBY_WINDOW + 1):
                 for p in (v.position - d, v.position + d):
                     if _residue(canon, p) == v.ref:
@@ -298,8 +321,9 @@ def _map(protein: ProteinData, variant_texts: list[str], client: Client) -> list
                             "nearby", "weak", p, canon.entry_id,
                             f"{v.ref} found at {p} ({p - v.position:+d}); could be chance",
                             plddt_at(canon, p)))
+            sugg += swaps
         else:
-            sugg = [s for s in sugg if s.strength != "weak"]
+            sugg = [s for s in sugg + swaps if s.strength != "weak"]
         sugg.sort(key=lambda s: STRENGTH_ORDER[s.strength])
         r.suggestions = sugg
 
